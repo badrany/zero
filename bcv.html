@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>منظم المذاكرة والصلاة - Badrany (نسخة متكاملة)</title>
+  <style>
+    :root{
+      --bg:#ffffff; --mauve:#f3e8f9; --accent:#7f5aa6; --muted:#65707a; --card-shadow:0 10px 30px rgba(127,90,166,0.12);
+      --radius:14px; --accent-2:#af8bd6;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family: 'Segoe UI', Tahoma, Roboto, 'Noto Kufi Arabic', sans-serif;background:linear-gradient(180deg,#fff,#fbf8ff);color:#111}
+    .app{max-width:1100px;margin:12px auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{margin:0;color:var(--accent);font-weight:800}
+    .badge{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:8px 12px;border-radius:10px;font-weight:700}
+    nav{position:fixed;left:18px;right:18px;bottom:18px;background:#fff;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,0.06);display:flex;justify-content:space-around;padding:8px 10px;z-index:80}
+    nav button{background:transparent;border:0;padding:8px 12px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:16px;margin-top:18px}
+    .card{background:linear-gradient(180deg,var(--mauve),#fff);border-radius:var(--radius);padding:14px;box-shadow:var(--card-shadow)}
+    .center-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;border-radius:12px;background:#fff}
+    .big{font-size:22px;font-weight:800;color:var(--accent)}
+    .muted{color:var(--muted)}
+    input,select,textarea{padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);font-size:14px}
+    .form-row{display:flex;gap:8px;align-items:center}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{text-align:center;padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#fff}
+    .wallet{display:flex;flex-direction:column;gap:8px}
+    .icon-coin{display:inline-block;width:28px;height:28px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+    .vault-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:12px;background:#fff}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;border:0;padding:8px 12px;border-radius:10px;cursor:pointer}
+    footer{margin-top:18px;text-align:center;color:var(--muted)}
+    @media(max-width:980px){.grid{grid-template-columns:1fr} nav{left:8px;right:8px}}
+
+    /* PIN modal centered */
+    .pin-modal{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:200}
+    .pin-box{background:#fff;padding:18px;border-radius:12px;min-width:320px;box-shadow:0 20px 50px rgba(0,0,0,0.25)}
+    .pin-num{display:flex;gap:8px;justify-content:center;margin:12px 0}
+    .num-btn{background:var(--mauve);border:0;padding:12px 16px;border-radius:10px;font-size:18px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="app" id="app-root">
+    <header>
+      <h1>منظم المذاكرة — Badrany</h1>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="icon-coin">ج</div>
+        <div class="badge" id="wallet-balance">0 ج.م</div>
+        <button id="open-profile" class="btn">الملف</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div id="clock" class="big">--:--:--</div>
+              <div class="muted" id="date">--/--/----</div>
+            </div>
+            <div style="min-width:220px">
+              <div class="center-box">
+                <div class="muted">الخزنة الخاصة</div>
+                <div class="big" id="vault-balance">0 ج.م</div>
+                <div style="display:flex;gap:8px;margin-top:8px"><button id="enter-vault" class="btn">افتح الخزنة</button><button id="move-to-vault" class="btn">نقل</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">الصلوات — مواقيت وتسجيل المكان</h3>
+            <div class="muted">اِختر أين صليت لكل صلاة واليوم سيُسجل</div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <input id="prayer-fajr" type="time"><input id="prayer-dhuhr" type="time"><input id="prayer-asr" type="time"><input id="prayer-maghrib" type="time"><input id="prayer-isha" type="time">
+            <button id="save-prayers" class="btn">حفظ مواقيت الصلاة</button>
+          </div>
+
+          <div id="prayer-list" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3 style="margin:0">خطة المذاكرة والتنظيم</h3>
+          <div class="muted">أضف المواد والروتين وسأرتب لك اليوم أوتوماتيكياً</div>
+          <div style="margin-top:10px" class="form-row">
+            <input id="sub-name" placeholder="اسم المادة"> <input id="sub-daily" type="number" min="0" placeholder="ساعات يومية"> <button id="add-subject" class="btn">أضف مادة</button>
+          </div>
+          <div id="subjects-area" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3 style="margin:0">قائمة مشترياتي</h3>
+          <div class="muted">ستعرض هنا جميع الحصص التي اشتريتها</div>
+          <div id="purchases-list" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3 style="margin:0">المتجر</h3>
+          <div class="muted">أضف حصص أو اشترِ — الشراء يتطلب PIN حسابك.</div>
+          <table id="store-table"><thead><tr><th>عنوان</th><th>مدرّس</th><th>مكان</th><th>سعر</th><th>إجراءات</th></tr></thead><tbody></tbody></table>
+          <div style="margin-top:10px" class="form-row"><input id="s-title" placeholder="عنوان الحصة"><input id="s-teacher" placeholder="المدرس"><input id="s-place" placeholder="المكان"><input id="s-price" type="number" min="0" placeholder="السعر"><button id="add-item" class="btn">أضف</button></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3 style="margin:0">المحفظة</h3>
+          <div class="muted">شحن/سحب/تصدير واستيراد.</div>
+          <div style="margin-top:8px" class="wallet">
+            <input id="fund-input" type="number" min="1" placeholder="المبلغ"> <div style="display:flex;gap:8px"><button id="fund-add" class="btn">شحن (يتطلب PIN)</button><button id="fund-export" class="btn">تصدير</button></div>
+            <div style="margin-top:8px"><button id="open-tx" class="btn">سجل المعاملات</button></div>
+            <div id="tx-area" style="margin-top:8px;display:none"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3 style="margin:0">الروتين</h3>
+          <div class="muted">روتين مفيد يولد لك خطة يومية (نوم 8 س، مذاكرة، صلوات...)</div>
+          <div style="margin-top:10px"><button id="generate-routine" class="btn">انشئ روتين اليوم</button></div>
+          <div id="routine-area" style="margin-top:10px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>نسخة متقدمة — تحفظ كل شيء محليًا. لتفعيل إشعارات الهاتف اعطِ الإذن عند الطلب.</footer>
+  </div>
+
+  <!-- PIN modal (centered) -->
+  <div id="pin-modal" class="pin-modal" style="display:none">
+    <div class="pin-box">
+      <div style="text-align:center;font-weight:800">أدخل كلمة المرور للوصول</div>
+      <div style="margin-top:8px;text-align:center;color:var(--muted)" id="pin-desc">أدخل كلمة المرور التي سجلتها</div>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><input id="pin-display" placeholder="●●●●" style="font-size:20px;text-align:center;width:160px" readonly></div>
+      <div class="pin-num" id="pin-keys"></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button id="pin-enter" class="btn">افتح</button><button id="pin-cancel" class="btn">خروج</button></div>
+    </div>
+  </div>
+
+  <nav id="main-nav">
+    <button data-section="home">الرئيسية</button>
+    <button data-section="prayers">الصلوات</button>
+    <button data-section="study">المذاكرة</button>
+    <button data-section="store">المتجر</button>
+    <button data-section="vault">الخزنة</button>
+  </nav>
+
+  <script>
+    // Helpers
+    const $ = id => document.getElementById(id);
+    function save(key,val){ localStorage.setItem(key, JSON.stringify(val)); }
+    function load(key,def){ return JSON.parse(localStorage.getItem(key)||JSON.stringify(def)); }
+
+    // App state
+    let user = load('user', null);
+    if(!user) { // default user with PIN 123
+      save('user', {name:'',phone:'',pass:'123'});
+      user = load('user', null);
+    }
+
+    let storeItems = load('storeItems', [ {id:1,title:'حصّة رياضيات 60د',teacher:'أ.حسام',place:'أونلاين',price:50} ]);
+    let balance = Number(localStorage.getItem('balance')||0);
+    let vault = Number(localStorage.getItem('vault')||0);
+    let tx = load('tx', []);
+    let subjects = load('subjects', []);
+    let prayers = load('prayers', {});
+    let purchases = load('purchases', []);
+
+    // UI init
+    function updateClock(){ const n=new Date(); $('clock').textContent = n.toLocaleTimeString('ar-EG'); $('date').textContent = n.toLocaleDateString('ar-EG'); }
+    setInterval(updateClock,1000); updateClock();
+
+    function renderStore(){ const tbody=document.querySelector('#store-table tbody'); tbody.innerHTML=''; storeItems.forEach((it,idx)=>{ const tr=document.createElement('tr'); tr.innerHTML = `<td>${it.title}</td><td>${it.teacher}</td><td>${it.place}</td><td>${it.price}</td><td><button class='btn buy' data-id='${idx}'>اشتري</button> <button class='btn del' data-id='${idx}'>حذف</button></td>`; tbody.appendChild(tr); });
+      document.querySelectorAll('.buy').forEach(b=>b.onclick=e=>attemptBuy(e.target.dataset.id));
+      document.querySelectorAll('.del').forEach(b=>b.onclick=e=>attemptDelete(e.target.dataset.id));
+      $('wallet-balance').textContent = balance+' ج.م'; $('vault-balance').textContent = vault+' ج.م'; }
+
+    function attemptBuy(idx){ const item = storeItems[idx]; if(!item) return; // ask PIN
+      requestPin().then(ok=>{ if(!ok) return alert('كلمة المرور خاطئة'); if(balance < item.price) return alert('الرصيد غير كاف'); balance -= item.price; purchases.push({id:Date.now(),title:item.title,price:item.price,date:new Date().toISOString()}); save('purchases',purchases); tx.push({type:'buy',amount:-item.price,title:item.title,date:new Date().toISOString()}); save('tx',tx); localStorage.setItem('balance',balance); renderStore(); renderPurchases(); alert('تم الشراء'); }); }
+
+    function attemptDelete(idx){ requestPin().then(ok=>{ if(!ok) return alert('كلمة المرور خاطئة'); storeItems.splice(idx,1); save('storeItems',storeItems); renderStore(); alert('تم الحذف'); }); }
+
+    $('add-item').onclick = ()=>{ const title=$('s-title').value.trim(); const teacher=$('s-teacher').value.trim(); const place=$('s-place').value.trim(); const price=Number($('s-price').value)||0; if(!title) return alert('ادخل عنوان الحصة'); storeItems.push({id:Date.now(),title,teacher,place,price}); save('storeItems',storeItems); $('s-title').value='';$('s-teacher').value='';$('s-place').value='';$('s-price').value=''; renderStore(); }
+
+    // Purchases
+    function renderPurchases(){ const el=$('purchases-list'); el.innerHTML = purchases.length? purchases.map(p=>`<div class='item'><div><strong>${p.title}</strong><div class='muted'>${p.date.split('T')[0]}</div></div><div>${p.price} ج.م</div></div>`).join('') : '<div class="muted">لا توجد مشتريات بعد</div>'; }
+
+    // Subjects
+    function renderSubjects(){ const el=$('subjects-area'); el.innerHTML = subjects.length? subjects.map((s,idx)=>`<div class='item'><div>${s.name} — ${s.daily} س/ي</div><div><button class='btn del-sub' data-idx='${idx}'>حذف</button></div></div>`).join('') : '<div class="muted">لم تضف مواد بعد</div>';
+      document.querySelectorAll('.del-sub').forEach(b=>b.onclick=e=>{ subjects.splice(e.target.dataset.idx,1); save('subjects',subjects); renderSubjects(); }); }
+    $('add-subject').onclick = ()=>{ const name=$('sub-name').value.trim(); const daily=Number($('sub-daily').value)||0; if(!name) return alert('ادخل اسم المادة'); subjects.push({name,daily}); save('subjects',subjects); $('sub-name').value='';$('sub-daily').value=''; renderSubjects(); }
+
+    // Prayers UI and where did you pray
+    function renderPrayers(){ const list = ['fajr','dhuhr','asr','maghrib','isha']; const names = {fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'}; const container = $('prayer-list'); container.innerHTML=''; list.forEach(k=>{
+      const val = prayers[k]||'';
+      const where = (prayers._where && prayers._where[k])?prayers._where[k]:'-';
+      const block = document.createElement('div'); block.className='item'; block.innerHTML = `<div><strong>${names[k]}</strong><div class='muted'>الوقت: ${val||'-'}</div></div><div><div class='muted'>صليت: ${where}</div><button class='btn set-where' data-key='${k}'>أين صليت؟</button></div>`; container.appendChild(block);
+    }); document.querySelectorAll('.set-where').forEach(b=>b.onclick=e=>{ const k=e.target.dataset.key; showWhereModal(k); }); }
+    function showWhereModal(key){ showModal(`<div style='font-weight:800'>أين صليت؟</div><div style='margin-top:8px;display:flex;gap:8px'><button class='where-btn btn' data-val='مسجد'>مسجد</button><button class='where-btn btn' data-val='المنزل'>المنزل</button><button class='where-btn btn' data-val='خارج'>خارج</button></div><div style='margin-top:8px'><button id='close-where' class='btn'>اغلق</button></div>`); document.querySelectorAll('.where-btn').forEach(b=>b.onclick=e=>{ const v=e.target.dataset.val; prayers._where = prayers._where||{}; prayers._where[key]=v; save('prayers',prayers); renderPrayers(); hideModal(); }); document.getElementById('close-where').onclick = ()=>hideModal(); }
+
+    $('save-prayers').onclick = ()=>{ prayers = {fajr:$('prayer-fajr').value,dhuhr:$('prayer-dhuhr').value,asr:$('prayer-asr').value,maghrib:$('prayer-maghrib').value,isha:$('prayer-isha').value,_where:prayers._where||{}}; save('prayers',prayers); renderPrayers(); alert('تم حفظ أوقات الصلاة'); }
+
+    // Vault & wallet
+    $('fund-add').onclick = ()=>{ const v = Number($('fund-input').value); if(!v||v<=0) return alert('ادخل مبلغ صحيح'); requestPin().then(ok=>{ if(!ok) return alert('كلمة المرور خاطئة'); balance += v; localStorage.setItem('balance',balance); tx.push({type:'add',amount:v,date:new Date().toISOString()}); save('tx',tx); $('fund-input').value=''; renderStore(); alert('تم الشحن'); }); }
+
+    $('move-to-vault').onclick = ()=>{ const v = Number(prompt('كم تحوّل إلى الخزنة؟')); if(!v||v<=0) return; if(v>balance) return alert('الرصيد غير كاف'); requestPin().then(ok=>{ if(!ok) return alert('كلمة المرور خاطئة'); balance -= v; vault += v; localStorage.setItem('balance',balance); localStorage.setItem('vault',vault); tx.push({type:'vault-in',amount:-v,date:new Date().toISOString()}); save('tx',tx); renderStore(); alert('تم النقل'); }); }
+    $('enter-vault').onclick = ()=>{ // open vault view
+      requestPin().then(ok=>{ if(!ok) return alert('كلمة المرور خاطئة'); showModal(`<div style='font-weight:800'>الخزنة</div><div style='margin-top:8px'>الرصيد في الخزنة: <strong>${vault} ج.م</strong></div><div style='margin-top:8px'><button id='vault-withdraw' class='btn'>سحب للخارج</button><button id='close-vault' class='btn'>اغلاق</button></div>`); document.getElementById('vault-withdraw').onclick = ()=>{ const w = Number(prompt('كم تريد سحب؟')); if(!w||w<=0) return; if(w>vault) return alert('غير كافٍ'); vault -= w; balance += w; localStorage.setItem('vault',vault); localStorage.setItem('balance',balance); tx.push({type:'vault-out',amount:w,date:new Date().toISOString()}); save('tx',tx); hideModal(); renderStore(); alert('تم السحب'); }; document.getElementById('close-vault').onclick = ()=>hideModal(); }); }
+
+    // Transactions
+    $('open-tx').onclick = ()=>{ const el = $('tx-area'); el.style.display = el.style.display==='none'?'block':'none'; el.innerHTML = tx.slice().reverse().map(t=>`<div class='item'><div>${t.date.split('T')[0]}</div><div>${t.type} — ${t.amount} ج.م ${t.title?'- '+t.title:''}</div></div>`).join(''); }
+
+    // Purchases render
+    function renderPurchases(){ const el=$('purchases-list'); el.innerHTML = purchases.length? purchases.map(p=>`<div class='item'><div><strong>${p.title}</strong><div class='muted'>${p.date.split('T')[0]}</div></div><div>${p.price} ج.م</div></div>`).join('') : '<div class="muted">لا توجد مشتريات بعد</div>'; }
+
+    // Routine generator
+    $('generate-routine').onclick = ()=>{
+      const totalDaily = subjects.reduce((s,i)=>s+s.daily,0);
+      const routine = [];
+      routine.push({time:'06:00',act:'استيقاظ وصلاة وتهيئة'});
+      if(totalDaily>0) routine.push({time:'07:00',act:`مذاكرة مركزة ${Math.min(2,totalDaily)} ساعة`});
+      routine.push({time:'10:00',act:'استراحة قصيرة'});
+      routine.push({time:'10:20',act:'دروس / سنتر'});
+      routine.push({time:'13:00',act:'غداء وراحة'});
+      routine.push({time:'14:00',act:'مذاكرة متفرقة'});
+      routine.push({time:'18:00',act:'مراجعة واستعداد للنوم'});
+      routine.push({time:'22:00',act:'وقت النوم (8 ساعات)'});
+      $('routine-area').innerHTML = routine.map(r=>`<div class='item'><div>${r.time}</div><div>${r.act}</div></div>`).join(''); }
+
+    // Modal helpers
+    function showModal(html){ const md = document.createElement('div'); md.style.position='fixed'; md.style.inset='0'; md.style.background='rgba(0,0,0,0.35)'; md.style.display='flex'; md.style.alignItems='center'; md.style.justifyContent='center'; md.style.zIndex=300; md.innerHTML = `<div style='background:#fff;padding:16px;border-radius:12px;min-width:320px'>${html}</div>`; md.id='__tmp_modal'; document.body.append(md); }
+    function hideModal(){ const e = document.getElementById('__tmp_modal'); if(e) e.remove(); }
+
+    // PIN system (modal numeric pad)
+    const pinModal = $('pin-modal'); const pinDisplay = $('pin-display'); let pinBuffer='';
+    function buildPinPad(){ const keys = ['1','2','3','4','5','6','7','8','9','0']; const container=$('pin-keys'); container.innerHTML=''; keys.forEach(k=>{ const b=document.createElement('button'); b.className='num-btn'; b.textContent=k; b.onclick=()=>{ pinBuffer += k; pinDisplay.value = '●'.repeat(pinBuffer.length); }; container.appendChild(b); }); const del = document.createElement('button'); del.className='num-btn'; del.textContent='⌫'; del.onclick=()=>{ pinBuffer = pinBuffer.slice(0,-1); pinDisplay.value = '●'.repeat(pinBuffer.length); }; container.appendChild(del); }
+    buildPinPad();
+    $('pin-enter').onclick = ()=>{ const pass = (load('user',{}).pass)||'123'; if(pinBuffer===pass){ pinBuffer=''; pinDisplay.value=''; pinModal.style.display='none'; localStorage.setItem('badrany_unlocked','true'); initAfterUnlock(); } else { alert('كلمة المرور خاطئة'); pinBuffer=''; pinDisplay.value=''; } };
+    $('pin-cancel').onclick = ()=>{ pinBuffer=''; pinDisplay.value=''; }
+
+    // requestPin returns Promise that resolves true if correct
+    function requestPin(){ return new Promise(resolve=>{ const input = prompt('أدخل كلمة المرور الخاصة بك'); const pass = (load('user',{}).pass)||'123'; resolve(input===pass); }); }
+
+    // Profile open
+    $('open-profile').onclick = ()=>{ const u = load('user',null); showModal(`<div style='font-weight:800'>الملف الشخصي</div><div style='margin-top:8px'>الاسم: ${u.name||'-'}</div><div>الهاتف: ${u.phone||'-'}</div><div style='margin-top:8px'><button id='change-pass' class='btn'>تغيير كلمة المرور</button><button id='close-prof' class='btn'>اغلاق</button></div>`); document.getElementById('change-pass').onclick = ()=>{ const np = prompt('ادخل كلمة مرور جديدة'); if(np){ save('user',{...u,pass:np}); alert('تم التغيير'); hideModal(); } }; document.getElementById('close-prof').onclick = ()=>hideModal(); }
+
+    // pin gating on first load
+    function showPinOnStart(){ // if not unlocked show pin modal
+      if(localStorage.getItem('badrany_unlocked')==='true') return initAfterUnlock(); pinModal.style.display='flex'; }
+    showPinOnStart();
+
+    function initAfterUnlock(){ renderStore(); renderPurchases(); renderSubjects(); renderPrayers(); }
+
+    // Navigation (simple scroll to sections)
+    document.querySelectorAll('nav button').forEach(b=>b.onclick = e=>{ const s = e.target.dataset.section; if(s==='home') window.scrollTo({top:0, behavior:'smooth'}); if(s==='prayers') document.querySelector('section').scrollIntoView({behavior:'smooth'}); if(s==='study') document.querySelector('main .card:nth-child(3)')?.scrollIntoView({behavior:'smooth'}); if(s==='store') document.querySelector('#store-table')?.scrollIntoView({behavior:'smooth'}); if(s==='vault') document.querySelector('.center-box')?.scrollIntoView({behavior:'smooth'}); });
+
+    // Export/Import data
+    $('fund-export').onclick = ()=>{ const data = {storeItems, balance, vault, tx, subjects, prayers, purchases, user: load('user',null)}; const blob = new Blob([JSON.stringify(data)],{type:'application/json'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download = 'badrany-backup.json'; a.click(); URL.revokeObjectURL(url); }
+
+    // initial render
+    renderStore(); renderPurchases(); renderSubjects(); renderPrayers();
+
+    // Notifications permission
+    async function ensureNotify(){ if(Notification.permission==='granted') return true; if(Notification.permission==='denied') return false; const p = await Notification.requestPermission(); return p==='granted'; }
+    // Important limitations notice (can't play audio when page closed)
+    console.warn('ملاحظة: تشغيل الصوت عندما تكون الصفحة مغلقة تماماً غير ممكن في المتصفحات. الإشعارات ستعمل إذا سمحت بالموافقة.');
+
+    // Save state before unload
+    window.addEventListener('beforeunload', ()=>{ save('storeItems',storeItems); save('tx',tx); localStorage.setItem('balance',balance); localStorage.setItem('vault',vault); save('subjects',subjects); save('prayers',prayers); save('purchases',purchases); });
+
+    // expose for debugging
+    window._APP = {storeItems, balance, vault, tx, subjects, prayers, purchases};
+  </script>
+</body>
+</html>
